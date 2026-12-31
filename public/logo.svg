@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 48" fill="none" role="img" aria-label="QRMenu India">
+  <rect x="2" y="4" width="40" height="40" rx="10" fill="#065F46"/>
+  <rect x="9" y="11" width="10" height="10" rx="2" stroke="#FFFFFF" stroke-width="2.5"/>
+  <rect x="12.5" y="14.5" width="3" height="3" fill="#34D399"/>
+  <rect x="25" y="11" width="10" height="10" rx="2" stroke="#FFFFFF" stroke-width="2.5"/>
+  <rect x="28.5" y="14.5" width="3" height="3" fill="#34D399"/>
+  <rect x="9" y="27" width="10" height="10" rx="2" stroke="#FFFFFF" stroke-width="2.5"/>
+  <rect x="12.5" y="30.5" width="3" height="3" fill="#34D399"/>
+  <rect x="25" y="27" width="4" height="4" rx="1" fill="#FFFFFF"/>
+  <rect x="31" y="27" width="4" height="4" rx="1" fill="#34D399"/>
+  <rect x="25" y="33" width="4" height="4" rx="1" fill="#34D399"/>
+  <rect x="31" y="33" width="4" height="4" rx="1" fill="#FFFFFF"/>
+  <text x="52" y="25" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="20" font-weight="800" fill="#064E3B" letter-spacing="-0.03em">QRMenu</text>
+  <text x="131" y="25" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="20" font-weight="600" fill="#059669" letter-spacing="-0.02em">India</text>
+  <text x="52" y="39" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="9.5" font-weight="500" fill="#4B5563" letter-spacing="0.06em">ONE SCAN AWAY</text>
+</svg>

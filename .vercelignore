@@ -1,0 +1,15 @@
+node_modules
+.next
+.open-next
+.wrangler
+.env
+.env.local
+.env.*.local
+.dev.vars
+ap-sankranthi-atlas
+tests
+playwright-report
+test-results
+coverage
+*.log
+*.md

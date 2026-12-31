@@ -1,0 +1,30 @@
+name: Supabase Keep-Alive
+
+on:
+  schedule:
+    # Runs every 3 days at 06:00 UTC to prevent Supabase free-tier inactivity pausing
+    - cron: "0 6 */3 * *"
+  workflow_dispatch:
+
+jobs:
+  ping-health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Ping /api/health endpoint
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+        run: |
+          if [ -z "$APP_URL" ]; then
+            echo "APP_URL secret is not set yet. Skipping keep-alive ping."
+            exit 0
+          fi
+          TARGET="${APP_URL%/}/api/health"
+          echo "Pinging $TARGET"
+          HTTP_STATUS=$(curl -sS -o /tmp/health.json -w "%{http_code}" "$TARGET")
+          cat /tmp/health.json
+          echo ""
+          echo "HTTP_STATUS=$HTTP_STATUS"
+          if [ "$HTTP_STATUS" -ne 200 ]; then
+            exit 1
+          fi

@@ -1,0 +1,37 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# Next.js
+/.next/
+/out/
+
+# Cloudflare / OpenNext
+/.open-next/
+/.wrangler/
+
+# Testing
+/coverage
+/playwright-report/
+/test-results/
+
+# Env files (never commit secrets!)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.dev.vars
+
+# Misc
+.DS_Store
+*.pem
+*.log
+next-env.d.ts
+*.tsbuildinfo
+.vercel
+ap-sankranthi-atlas/
+
+.vercel
+.env*

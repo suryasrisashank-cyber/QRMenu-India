@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="QRMenu India Icon">
+  <rect width="64" height="64" rx="16" fill="#065F46"/>
+  <rect x="12" y="12" width="16" height="16" rx="3" stroke="#FFFFFF" stroke-width="3.5"/>
+  <rect x="17.5" y="17.5" width="5" height="5" rx="1" fill="#34D399"/>
+  <rect x="36" y="12" width="16" height="16" rx="3" stroke="#FFFFFF" stroke-width="3.5"/>
+  <rect x="41.5" y="17.5" width="5" height="5" rx="1" fill="#34D399"/>
+  <rect x="12" y="36" width="16" height="16" rx="3" stroke="#FFFFFF" stroke-width="3.5"/>
+  <rect x="17.5" y="41.5" width="5" height="5" rx="1" fill="#34D399"/>
+  <rect x="36" y="36" width="6.5" height="6.5" rx="1.5" fill="#FFFFFF"/>
+  <rect x="45.5" y="36" width="6.5" height="6.5" rx="1.5" fill="#34D399"/>
+  <rect x="36" y="45.5" width="6.5" height="6.5" rx="1.5" fill="#34D399"/>
+  <rect x="45.5" y="45.5" width="6.5" height="6.5" rx="1.5" fill="#FFFFFF"/>
+</svg>
