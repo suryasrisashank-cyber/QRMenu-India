@@ -88,12 +88,64 @@ body {
   }
 }
 
+@keyframes qrLaserScan {
+  0%, 100% {
+    transform: translateY(8%);
+    opacity: 0.9;
+  }
+  50% {
+    transform: translateY(84%);
+    opacity: 1;
+  }
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes floatReverse {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(9px);
+  }
+}
+
 .animate-sheet-up {
   animation: sheetSlideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+.animate-qr-laser {
+  animation: qrLaserScan 2.6s ease-in-out infinite;
+}
+
+.animate-float-slow {
+  animation: floatSlow 5.5s ease-in-out infinite;
+}
+
+.animate-float-reverse {
+  animation: floatReverse 6.2s ease-in-out infinite;
+}
+
+.perspective-stage {
+  perspective: 1400px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-sheet-up {
+  .animate-sheet-up,
+  .animate-qr-laser,
+  .animate-float-slow,
+  .animate-float-reverse {
     animation: none;
   }
   html {

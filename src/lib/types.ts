@@ -5,13 +5,6 @@ export type SubscriptionStatus = "active" | "expired" | "cancelled" | "pending";
 export type PaymentStatus = "pending" | "verified" | "rejected" | "refunded";
 export type SupportedLocale = "en" | "te" | "hi";
 export type MenuThemeKey = "emerald" | "spice" | "classic" | "minimal";
-export type OrderStatus =
-  | "pending"
-  | "accepted"
-  | "preparing"
-  | "ready"
-  | "completed"
-  | "cancelled";
 
 export interface TableRecord {
   id: string;
@@ -22,35 +15,6 @@ export interface TableRecord {
   is_active: boolean;
   created_at: string;
   updated_at: string;
-}
-
-export interface OrderItem {
-  id: string;
-  order_id: string;
-  menu_item_id: string | null;
-  item_name: string;
-  unit_price_inr: number;
-  quantity: number;
-  line_total_inr: number;
-  created_at: string;
-}
-
-export interface Order {
-  id: string;
-  order_code: string;
-  restaurant_id: string;
-  table_id: string | null;
-  table_number: string | null;
-  is_takeaway: boolean;
-  customer_name: string | null;
-  customer_note: string | null;
-  status: OrderStatus;
-  total_inr: number;
-  payment_method: "pay_at_counter" | "upi_counter" | "cash";
-  idempotency_key: string | null;
-  created_at: string;
-  updated_at: string;
-  order_items?: OrderItem[];
 }
 
 export interface Profile {

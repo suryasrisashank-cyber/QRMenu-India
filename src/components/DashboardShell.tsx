@@ -5,7 +5,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import {
   BarChart3,
-  ClipboardList,
   CreditCard,
   Languages,
   LayoutDashboard,
@@ -34,7 +33,6 @@ interface DashboardShellProps {
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
-  { href: "/dashboard/orders", label: "Orders", icon: ClipboardList },
   { href: "/dashboard/menu", label: "Menu Management", icon: UtensilsCrossed },
   { href: "/dashboard/quick-stock", label: "Quick Stock", icon: Zap },
   { href: "/dashboard/translations", label: "Translations", icon: Languages },

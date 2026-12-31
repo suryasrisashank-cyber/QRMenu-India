@@ -139,26 +139,3 @@ export const tableSchema = z.object({
   label: z.string().trim().max(60).optional().or(z.literal("")),
   is_active: z.boolean().default(true),
 });
-
-export const createOrderSchema = z.object({
-  restaurant_slug: z.string().trim().min(2).max(80),
-  table_number: z.string().trim().max(20).optional().or(z.literal("")),
-  is_takeaway: z.boolean().default(false),
-  customer_name: z.string().trim().max(80).optional().or(z.literal("")),
-  customer_note: z.string().trim().max(300).optional().or(z.literal("")),
-  payment_method: z.enum(["pay_at_counter", "upi_counter", "cash"]).default("pay_at_counter"),
-  idempotency_key: z.string().trim().min(8).max(80),
-  items: z
-    .array(
-      z.object({
-        menu_item_id: z.string().uuid(),
-        quantity: z.coerce.number().int().min(1).max(50),
-      })
-    )
-    .min(1, "Add at least one item to your order.")
-    .max(50),
-});
-
-export const updateOrderStatusSchema = z.object({
-  status: z.enum(["pending", "accepted", "preparing", "ready", "completed", "cancelled"]),
-});
