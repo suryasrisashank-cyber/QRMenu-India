@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireAdminUser } from "@/lib/auth-server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { DashboardShell } from "@/components/DashboardShell";
@@ -40,11 +41,24 @@ export default async function AdminPage() {
   return (
     <DashboardShell email={email} isAdmin>
       <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight">Admin Console</h1>
-          <p className="mt-1 text-sm text-[var(--muted-foreground)]">
-            Server-verified administrative controls for QRMenu India.
-          </p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-extrabold tracking-tight">Admin Console</h1>
+            <p className="mt-1 text-sm text-[var(--muted-foreground)]">
+              Server-verified administrative controls for QRMenu India.
+            </p>
+          </div>
+          <Link
+            href="/admin/payments"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#242424] px-4 py-2.5 text-xs font-bold text-white hover:bg-neutral-800"
+          >
+            Payment Verification Queue
+            {payments.filter((p) => p.status === "pending_verification").length > 0 && (
+              <span className="rounded-full bg-[#F97316] px-2 py-0.5 text-[10px] font-extrabold text-white">
+                {payments.filter((p) => p.status === "pending_verification").length}
+              </span>
+            )}
+          </Link>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-4">

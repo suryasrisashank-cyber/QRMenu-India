@@ -95,6 +95,22 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    await admin.from("payment_audit_logs").insert({
+      payment_id: data.id,
+      owner_id: user.id,
+      actor_id: user.id,
+      action: "session_created",
+      previous_status: null,
+      new_status: "pending",
+      amount_inr: amountInr,
+      reference_id: referenceId,
+      metadata: {
+        plan: parsed.data.plan,
+        billing_cycle: parsed.data.billing_cycle,
+        expires_at: expiresAt,
+      },
+    });
+
     return NextResponse.json(
       { ok: true, session: data },
       { status: 201, headers: { "Cache-Control": "no-store, private" } }

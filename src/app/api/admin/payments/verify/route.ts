@@ -1,14 +1,38 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { normalizeUtr } from "@/lib/payment-verification";
 import { isOriginAllowed } from "@/lib/security";
 import { isSupabaseConfigured } from "@/lib/utils";
 
-const verifySchema = z.object({
-  payment_id: z.string().uuid(),
-  action: z.enum(["verify", "reject"]),
-  notes: z.string().trim().max(400).optional().or(z.literal("")),
-});
+const verifySchema = z.discriminatedUnion("action", [
+  z.object({
+    payment_id: z.string().uuid(),
+    action: z.literal("verify"),
+    confirmed_amount_inr: z.coerce.number().positive(),
+    confirmed_utr: z.string().trim().min(8).max(36),
+    bank_txn_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    bank_statement_confirmed: z.literal(true),
+    notes: z.string().trim().max(400).optional().or(z.literal("")),
+  }),
+  z.object({
+    payment_id: z.string().uuid(),
+    action: z.literal("reject"),
+    notes: z.string().trim().max(400).optional().or(z.literal("")),
+  }),
+]);
+
+const CODE_TO_STATUS: Record<string, number> = {
+  forbidden: 403,
+  not_found: 404,
+  already_processed: 409,
+  duplicate_utr: 409,
+  utr_required: 400,
+  utr_mismatch: 400,
+  amount_mismatch: 400,
+  invalid_date: 400,
+  invalid_action: 400,
+};
 
 export async function PATCH(request: NextRequest) {
   if (!isOriginAllowed(request.headers.get("origin"))) {
@@ -47,75 +71,65 @@ export async function PATCH(request: NextRequest) {
 
   const parsed = verifySchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid verification request." }, { status: 400 });
+    return NextResponse.json(
+      {
+        error:
+          "Please confirm bank statement receipt, exact INR amount, matching UTR, and transaction date.",
+      },
+      { status: 400 }
+    );
   }
 
-  const { data: payment, error: findErr } = await supabase
-    .from("payment_records")
-    .select("id, owner_id, plan, billing_cycle, reference_id, utr_number, status")
-    .eq("id", parsed.data.payment_id)
-    .maybeSingle();
-
-  if (findErr || !payment) {
-    return NextResponse.json({ error: "Payment record not found." }, { status: 404 });
-  }
-
-  if (parsed.data.action === "reject") {
-    await supabase
-      .from("payment_records")
-      .update({
-        status: "rejected",
-        verified_by: user.id,
-        verified_at: new Date().toISOString(),
-        notes: parsed.data.notes || null,
-      })
-      .eq("id", payment.id);
-
-    return NextResponse.json({ ok: true, status: "rejected" });
-  }
-
-  // Verify & activate subscription strictly server-side
-  const days = payment.billing_cycle === "annual" ? 365 : 30;
-  const startsAt = new Date();
-  const expiresAt = new Date(startsAt.getTime() + days * 24 * 60 * 60 * 1000);
-
-  const { error: payUpdErr } = await supabase
-    .from("payment_records")
-    .update({
-      status: "verified",
-      verified_by: user.id,
-      verified_at: startsAt.toISOString(),
-      notes: parsed.data.notes || null,
-    })
-    .eq("id", payment.id);
-
-  if (payUpdErr) {
-    return NextResponse.json({ error: "Could not mark payment as verified." }, { status: 500 });
-  }
-
-  const { error: subErr } = await supabase.from("subscriptions").upsert(
+  const payload = parsed.data;
+  const { data: rpcResult, error: rpcErr } = await supabase.rpc(
+    "admin_verify_upi_payment",
     {
-      owner_id: payment.owner_id,
-      plan: payment.plan,
-      status: "active",
-      starts_at: startsAt.toISOString(),
-      expires_at: expiresAt.toISOString(),
-      notes: `Verified UPI Ref: ${payment.utr_number || payment.reference_id || payment.id}`,
-      updated_by: user.id,
-    },
-    { onConflict: "owner_id" }
+      p_payment_id: payload.payment_id,
+      p_admin_id: user.id,
+      p_action: payload.action,
+      p_confirmed_amount_inr:
+        payload.action === "verify" ? payload.confirmed_amount_inr : null,
+      p_confirmed_utr:
+        payload.action === "verify" ? normalizeUtr(payload.confirmed_utr) : null,
+      p_bank_txn_date: payload.action === "verify" ? payload.bank_txn_date : null,
+      p_notes: payload.notes || null,
+    }
   );
 
-  if (subErr) {
+  if (rpcErr) {
     return NextResponse.json(
-      { error: "Payment marked verified, but subscription activation failed." },
+      { error: "Verification transaction failed. No changes were saved." },
       { status: 500 }
     );
   }
 
-  return NextResponse.json({
-    ok: true,
-    status: "verified",
-    expires_at: expiresAt.toISOString(),
-  });
+  const result = rpcResult as {
+    ok?: boolean;
+    code?: string;
+    error?: string;
+    status?: string;
+    starts_at?: string;
+    expires_at?: string;
+  } | null;
+
+  if (!result || !result.ok) {
+    const status = (result?.code && CODE_TO_STATUS[result.code]) || 400;
+    return NextResponse.json(
+      {
+        error: result?.error || "Payment verification rejected.",
+        code: result?.code || "verification_failed",
+      },
+      { status }
+    );
+  }
+
+  return NextResponse.json(
+    {
+      ok: true,
+      status: result.status,
+      starts_at: result.starts_at,
+      expires_at: result.expires_at,
+    },
+    { status: 200, headers: { "Cache-Control": "no-store, private" } }
+  );
 }

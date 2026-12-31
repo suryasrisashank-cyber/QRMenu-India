@@ -100,18 +100,32 @@ export function DashboardShell({ children, email, isAdmin = false }: DashboardSh
         })}
 
         {isAdmin && (
-          <Link
-            href="/admin"
-            onClick={() => setMobileOpen(false)}
-            className={`mt-4 flex items-center gap-2.5 rounded-xl border border-amber-500/30 px-3 py-2.5 text-sm font-semibold transition ${
-              pathname.startsWith("/admin")
-                ? "bg-amber-600 text-white"
-                : "text-amber-800 hover:bg-amber-50 dark:text-amber-300 dark:hover:bg-amber-950/40"
-            }`}
-          >
-            <Shield className="h-4 w-4 shrink-0" />
-            Admin Panel
-          </Link>
+          <div className="mt-4 space-y-1">
+            <Link
+              href="/admin"
+              onClick={() => setMobileOpen(false)}
+              className={`flex items-center gap-2.5 rounded-xl border border-amber-500/30 px-3 py-2.5 text-sm font-semibold transition ${
+                pathname === "/admin"
+                  ? "bg-amber-600 text-white"
+                  : "text-amber-800 hover:bg-amber-50 dark:text-amber-300 dark:hover:bg-amber-950/40"
+              }`}
+            >
+              <Shield className="h-4 w-4 shrink-0" />
+              Admin Panel
+            </Link>
+            <Link
+              href="/admin/payments"
+              onClick={() => setMobileOpen(false)}
+              className={`flex items-center gap-2.5 rounded-xl border border-amber-500/20 px-3 py-2 text-xs font-semibold transition ${
+                pathname.startsWith("/admin/payments")
+                  ? "bg-amber-600 text-white"
+                  : "text-amber-800 hover:bg-amber-50 dark:text-amber-300 dark:hover:bg-amber-950/40"
+              }`}
+            >
+              <CreditCard className="h-3.5 w-3.5 shrink-0" />
+              UPI Verification
+            </Link>
+          </div>
         )}
       </nav>
 

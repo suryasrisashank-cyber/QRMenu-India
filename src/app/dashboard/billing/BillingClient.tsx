@@ -75,8 +75,31 @@ export function BillingClient({
   const [busyPlan, setBusyPlan] = useState<PlanTier | null>(null);
   const [submittingUtr, setSubmittingUtr] = useState(false);
   const [copiedUpi, setCopiedUpi] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
+
+  const handleRefreshStatus = () => {
+    setRefreshing(true);
+    router.refresh();
+    setTimeout(() => setRefreshing(false), 600);
+  };
+
+  const pendingVerificationPayments = initialPayments.filter(
+    (p) => p.status === "pending_verification"
+  );
+  const firstPending = pendingVerificationPayments[0];
+  const latestVerified = initialPayments.find((p) => p.status === "verified");
+  const latestRejected =
+    !firstPending && initialPayments[0]?.status === "rejected"
+      ? initialPayments[0]
+      : null;
+  const latestExpired =
+    !session &&
+    !firstPending &&
+    initialPayments[0]?.status === "expired"
+      ? initialPayments[0]
+      : null;
 
   // Generate dynamic QR containing exact amount for active UPI session
   useEffect(() => {
@@ -207,6 +230,84 @@ export function BillingClient({
 
   return (
     <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <button
+          type="button"
+          onClick={handleRefreshStatus}
+          disabled={refreshing}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-white px-3.5 py-2 text-xs font-bold hover:bg-stone-50 disabled:opacity-60 dark:bg-[var(--card)]"
+        >
+          <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
+          Refresh Status
+        </button>
+      </div>
+
+      {firstPending && (
+        <div className="rounded-2xl border border-blue-200 bg-blue-50/80 p-4 text-xs text-blue-950 dark:border-blue-900 dark:bg-blue-950/30 dark:text-blue-200">
+          <div className="flex items-start gap-2.5">
+            <Clock className="mt-0.5 h-4 w-4 shrink-0 text-blue-700 dark:text-blue-300" />
+            <div>
+              <p className="font-extrabold">
+                Payment Pending Verification ({pendingVerificationPayments.length})
+              </p>
+              <p className="mt-0.5">
+                Ref{" "}
+                <strong className="font-mono">{firstPending.reference_id}</strong>{" "}
+                • UTR{" "}
+                <strong className="font-mono">{firstPending.utr_number}</strong>{" "}
+                • {formatINR(Number(firstPending.amount_inr))}. Our admin checks
+                the actual merchant bank statement before activating your plan.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {latestVerified && pendingVerificationPayments.length === 0 && (
+        <div className="rounded-2xl border border-green-200 bg-green-50/80 p-4 text-xs text-green-950 dark:border-green-900 dark:bg-green-950/30 dark:text-green-200">
+          <div className="flex items-start gap-2.5">
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#16A34A]" />
+            <div>
+              <p className="font-extrabold">Payment Verified</p>
+              <p className="mt-0.5">
+                {PLANS[latestVerified.plan].name} ({formatINR(Number(latestVerified.amount_inr))})
+                • Ref <strong className="font-mono">{latestVerified.reference_id}</strong> • UTR{" "}
+                <strong className="font-mono">{latestVerified.utr_number || "-"}</strong>.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {latestRejected && (
+        <div className="rounded-2xl border border-red-200 bg-red-50/80 p-4 text-xs text-red-950 dark:border-red-900 dark:bg-red-950/30 dark:text-red-200">
+          <div className="flex items-start gap-2.5">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-700" />
+            <div>
+              <p className="font-extrabold">Last Payment Rejected</p>
+              <p className="mt-0.5">
+                Ref <strong className="font-mono">{latestRejected.reference_id}</strong> could not
+                be verified against the merchant bank statement.
+                {(latestRejected.verification_notes || latestRejected.notes) && (
+                  <> Reason: {latestRejected.verification_notes || latestRejected.notes}</>
+                )}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {latestExpired && (
+        <div className="rounded-2xl border border-stone-300 bg-stone-100 p-4 text-xs text-stone-800 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200">
+          <p className="font-extrabold">Last Payment Session Expired</p>
+          <p className="mt-0.5">
+            Ref <strong className="font-mono">{latestExpired.reference_id}</strong> expired after
+            the 5-minute payment window. Start a new payment session below if you still wish to
+            upgrade.
+          </p>
+        </div>
+      )}
+
       {errorMsg && (
         <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800">
           <AlertCircle className="h-4 w-4 shrink-0" />
@@ -464,7 +565,8 @@ export function BillingClient({
                   <th className="py-2 pr-4">Amount</th>
                   <th className="py-2 pr-4">Reference</th>
                   <th className="py-2 pr-4">UTR</th>
-                  <th className="py-2">Status</th>
+                  <th className="py-2 pr-4">Status</th>
+                  <th className="py-2">Notes</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border)]">
@@ -475,12 +577,15 @@ export function BillingClient({
                     <td className="py-2.5 pr-4 font-semibold">{formatINR(Number(p.amount_inr))}</td>
                     <td className="py-2.5 pr-4 font-mono">{p.reference_id || "-"}</td>
                     <td className="py-2.5 pr-4 font-mono">{p.utr_number || "-"}</td>
-                    <td className="py-2.5">
+                    <td className="py-2.5 pr-4">
                       <span
                         className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${STATUS_STYLE[p.status]}`}
                       >
                         {p.status.replace("_", " ")}
                       </span>
+                    </td>
+                    <td className="py-2.5 text-[11px] text-[var(--muted-foreground)]">
+                      {p.verification_notes || p.notes || "-"}
                     </td>
                   </tr>
                 ))}

@@ -142,9 +142,35 @@ export interface PaymentRecord {
   utr_number?: string | null;
   upi_uri?: string | null;
   expires_at?: string | null;
+  submitted_at?: string | null;
+  bank_txn_date?: string | null;
+  verification_notes?: string | null;
   idempotency_key: string | null;
   status: PaymentStatus;
+  verified_by?: string | null;
   verified_at: string | null;
   notes: string | null;
+  created_at: string;
+}
+
+export interface PaymentAuditLog {
+  id: string;
+  payment_id: string;
+  owner_id: string;
+  actor_id: string | null;
+  action:
+    | "session_created"
+    | "utr_submitted"
+    | "verified"
+    | "rejected"
+    | "expired"
+    | "manual_recorded";
+  previous_status: string | null;
+  new_status: string;
+  amount_inr: number | null;
+  utr_number: string | null;
+  reference_id: string | null;
+  notes: string | null;
+  metadata: Record<string, unknown>;
   created_at: string;
 }
