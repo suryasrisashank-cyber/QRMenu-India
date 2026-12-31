@@ -130,12 +130,15 @@ export function RecordPaymentForm({
           onChange={(e) => {
             const p = e.target.value as PlanTier;
             setPlan(p);
-            setAmountInr(p === "pro" ? "199" : p === "starter" ? "99" : "0");
+            setAmountInr(
+              p === "business" ? "599" : p === "pro" ? "299" : p === "starter" ? "99" : "0"
+            );
           }}
           className="rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-xs font-medium"
         >
           <option value="starter">Starter (₹99)</option>
-          <option value="pro">Pro (₹199)</option>
+          <option value="pro">Pro (₹299)</option>
+          <option value="business">Business (₹599)</option>
           <option value="free">Free (₹0)</option>
         </select>
 

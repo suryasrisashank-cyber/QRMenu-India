@@ -109,7 +109,7 @@ export const analyticsEventSchema = z.object({
 
 export const adminUpdatePlanSchema = z.object({
   owner_id: z.string().uuid(),
-  plan: z.enum(["free", "starter", "pro"]),
+  plan: z.enum(["free", "starter", "pro", "business"]),
   status: z.enum(["active", "expired", "cancelled", "pending"]).default("active"),
   notes: z.string().trim().max(400).optional().or(z.literal("")),
 });
@@ -121,7 +121,7 @@ export const adminToggleSuspendSchema = z.object({
 
 export const adminRecordPaymentSchema = z.object({
   owner_id: z.string().uuid(),
-  plan: z.enum(["free", "starter", "pro"]),
+  plan: z.enum(["free", "starter", "pro", "business"]),
   amount_inr: z.coerce.number().min(0).max(50000),
   reference_id: z.string().trim().min(3, "Enter UTR / reference ID.").max(80),
   starts_at: z.string().trim().min(8),

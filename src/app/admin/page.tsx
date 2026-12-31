@@ -3,6 +3,7 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { DashboardShell } from "@/components/DashboardShell";
 import { AdminRowActions } from "./AdminRowActions";
 import { RecordPaymentForm } from "./RecordPaymentForm";
+import { VerifyPaymentButton } from "./VerifyPaymentButton";
 import type { PaymentRecord, PlanTier, Restaurant, Subscription } from "@/lib/types";
 import { formatINR, getAppUrl } from "@/lib/utils";
 
@@ -178,7 +179,9 @@ export default async function AdminPage() {
                     <th className="py-2 pr-4">Amount</th>
                     <th className="py-2 pr-4">Method</th>
                     <th className="py-2 pr-4">Reference</th>
-                    <th className="py-2">Status</th>
+                    <th className="py-2 pr-4">UTR</th>
+                    <th className="py-2 pr-4">Status</th>
+                    <th className="py-2">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border)]">
@@ -187,8 +190,16 @@ export default async function AdminPage() {
                       <td className="py-2 pr-4 font-bold uppercase">{p.plan}</td>
                       <td className="py-2 pr-4">{formatINR(Number(p.amount_inr))}</td>
                       <td className="py-2 pr-4">{p.payment_method}</td>
-                      <td className="py-2 pr-4">{p.reference_id || "-"}</td>
-                      <td className="py-2 uppercase">{p.status}</td>
+                      <td className="py-2 pr-4 font-mono">{p.reference_id || "-"}</td>
+                      <td className="py-2 pr-4 font-mono">{p.utr_number || "-"}</td>
+                      <td className="py-2 pr-4 uppercase">{p.status.replace("_", " ")}</td>
+                      <td className="py-2">
+                        {p.status === "pending_verification" ? (
+                          <VerifyPaymentButton paymentId={p.id} />
+                        ) : (
+                          "-"
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

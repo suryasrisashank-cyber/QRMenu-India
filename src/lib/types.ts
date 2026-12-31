@@ -1,8 +1,17 @@
 export type UserRole = "owner" | "admin";
 export type DietaryType = "veg" | "non_veg" | "egg";
-export type PlanTier = "free" | "starter" | "pro";
+export type PlanTier = "free" | "starter" | "pro" | "business";
+export type BillingCycle = "monthly" | "annual";
 export type SubscriptionStatus = "active" | "expired" | "cancelled" | "pending";
-export type PaymentStatus = "pending" | "verified" | "rejected" | "refunded";
+export type PaymentStatus =
+  | "created"
+  | "pending"
+  | "pending_verification"
+  | "verified"
+  | "failed"
+  | "expired"
+  | "rejected"
+  | "refunded";
 export type SupportedLocale = "en" | "te" | "hi";
 export type MenuThemeKey = "emerald" | "spice" | "classic" | "minimal";
 
@@ -127,8 +136,12 @@ export interface PaymentRecord {
   owner_id: string;
   plan: PlanTier;
   amount_inr: number;
+  billing_cycle?: BillingCycle;
   payment_method: "manual_upi" | "razorpay";
   reference_id: string | null;
+  utr_number?: string | null;
+  upi_uri?: string | null;
+  expires_at?: string | null;
   idempotency_key: string | null;
   status: PaymentStatus;
   verified_at: string | null;
